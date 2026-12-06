@@ -706,6 +706,7 @@ void DGUSScreenHandler::OnFactoryReset() {
 
 #if HAS_BEEPER
 void DGUSScreenHandler::Buzzer(const uint16_t frequency, const uint16_t duration) {
+  if (!Settings.display_sound) return; // Muted in the settings
   // Frequency is fixed - duration is not but in 8 ms steps
   const uint8_t durationUnits = static_cast<uint8_t>(duration / 8);
 
@@ -1241,7 +1242,7 @@ void DGUSScreenHandler::HandleScreenVersion(DGUS_VP_Variable &var, void *val_ptr
 
   if (actualScreenVersion == EXPECTED_UI_VERSION_MAJOR) {
     SERIAL_ECHOLN("Screen version check passed.");
-    PlayTune(BEEPER_PIN, Anycubic_PowerOn, 1);         // take 3500 ms
+    if (Settings.display_sound) PlayTune(BEEPER_PIN, Anycubic_PowerOn, 1);         // take 3500 ms
   return;
   }
 
