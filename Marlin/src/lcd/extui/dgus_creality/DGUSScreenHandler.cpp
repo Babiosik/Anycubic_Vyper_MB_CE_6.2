@@ -1729,11 +1729,6 @@ bool DGUSScreenHandler::loop() {
       dgusdisplay.WriteVariable(VP_STARTPROGRESSBAR, percentage);
     }
 
-    if (!booted && TERN0(POWER_LOSS_RECOVERY, recovery.valid())) {
-      booted = true;
-      DEBUG_ECHOLN("Power loss recovery...");
-    }
-
     if (!booted && ELAPSED(ms, BOOTSCREEN_TIMEOUT)) {
       booted = true;
       
@@ -1755,6 +1750,26 @@ bool DGUSScreenHandler::loop() {
       // Ask for the screen version - HandleScreenVersion will act
       dgusdisplay.ReadVariable(VP_UI_VERSION_MAJOR);
 
+      #if ENABLED(POWER_LOSS_RECOVERY)
+        if (recovery.valid()) {
+          // M1000S may have requested the power-loss screen while the display
+          // was still booting, so the request was lost. Send it again now.
+          DEBUG_ECHOLN("Power loss recovery...");
+          dgusdisplay.RequestScreen(DGUSLCD_SCREEN_POWER_LOSS);
+          UpdateNewScreen(DGUSLCD_SCREEN_POWER_LOSS, false);
+          dgusdisplay.WriteVariable(VP_SD_Print_Filename, PrintJobRecovery::info.sd_filename, VP_SD_FileName_LEN, true);
+          #if ENABLED(PLR_AUTO_RESUME)
+            // Resume on its own after a pause. Pressing Resume or Cancel on the
+            // power-loss screen during the pause still works as before.
+            #if PLR_AUTO_RESUME_DELAY > 0
+              queue.inject_P(PSTR("G4 S" STRINGIFY(PLR_AUTO_RESUME_DELAY) "\nM1000"));
+            #else
+              queue.inject_P(PSTR("M1000"));
+            #endif
+          #endif
+        }
+        else
+      #endif
       // Main menu
       GotoScreen(DGUSLCD_SCREEN_MAIN);
     }
