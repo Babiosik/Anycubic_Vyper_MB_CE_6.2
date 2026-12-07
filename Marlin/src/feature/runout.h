@@ -337,6 +337,9 @@ class FilamentSensorBase {
   class RunoutResponseDelayed {
     private:
       static volatile float runout_mm_countdown[NUM_RUNOUT_SENSORS];
+      #if FILAMENT_RUNOUT_MIN_TIME_MS > 0
+        static millis_t last_present_ms[NUM_RUNOUT_SENSORS]; // Last time the sensor saw filament
+      #endif
 
     public:
       static float runout_distance_mm;
@@ -360,12 +363,20 @@ class FilamentSensorBase {
 
       static uint8_t has_run_out() {
         uint8_t runout_flags = 0;
-        LOOP_L_N(i, NUM_RUNOUT_SENSORS) if (runout_mm_countdown[i] < 0) SBI(runout_flags, i);
+        LOOP_L_N(i, NUM_RUNOUT_SENSORS) if (runout_mm_countdown[i] < 0
+          #if FILAMENT_RUNOUT_MIN_TIME_MS > 0
+            // Also require the sensor to report "no filament" without a break for this long
+            && ELAPSED(millis(), last_present_ms[i] + (FILAMENT_RUNOUT_MIN_TIME_MS))
+          #endif
+        ) SBI(runout_flags, i);
         return runout_flags;
       }
 
       static void filament_present(const uint8_t extruder) {
         runout_mm_countdown[extruder] = runout_distance_mm;
+        #if FILAMENT_RUNOUT_MIN_TIME_MS > 0
+          last_present_ms[extruder] = millis();
+        #endif
       }
 
       static void block_completed(const block_t * const b) {

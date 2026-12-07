@@ -1903,12 +1903,16 @@
   // Commands to execute on filament runout.
   // With multiple runout sensors use the %c placeholder for the current tool in commands (e.g., "M600 T%c")
   // NOTE: After 'M412 H1' the host handles filament runout and this script does not apply.
-  #define FILAMENT_RUNOUT_SCRIPT "M600"
+  #define FILAMENT_RUNOUT_SCRIPT "M25 P\nM24" // Pause and park like the screen Pause button: no filament unload/load
 
   // After a runout is detected, continue printing this length of filament
   // before executing the runout script. Useful for a sensor at the end of
   // a feed tube. Requires 4 bytes SRAM per sensor, plus 4 bytes overhead.
   #define FILAMENT_RUNOUT_DISTANCE_MM 15
+
+  // Also require the sensor to report "no filament" without a break for this
+  // long before pausing, to ignore short false triggers. 0 = off.
+  #define FILAMENT_RUNOUT_MIN_TIME_MS 2500
 
   #ifdef FILAMENT_RUNOUT_DISTANCE_MM
     // Enable this option to use an encoder disc that toggles the runout pin

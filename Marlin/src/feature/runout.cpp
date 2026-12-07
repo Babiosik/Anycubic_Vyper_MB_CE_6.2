@@ -48,6 +48,9 @@ bool FilamentMonitorBase::enabled = true,
 #if HAS_FILAMENT_RUNOUT_DISTANCE
   float RunoutResponseDelayed::runout_distance_mm = FILAMENT_RUNOUT_DISTANCE_MM;
   volatile float RunoutResponseDelayed::runout_mm_countdown[NUM_RUNOUT_SENSORS];
+  #if FILAMENT_RUNOUT_MIN_TIME_MS > 0
+    millis_t RunoutResponseDelayed::last_present_ms[NUM_RUNOUT_SENSORS];
+  #endif
   #if ENABLED(FILAMENT_MOTION_SENSOR)
     uint8_t FilamentSensorEncoder::motion_detected;
   #endif
